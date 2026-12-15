@@ -1,0 +1,32 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: nginx-deploy
+  namespace: lab-ns
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: nginx
+  template:
+    metadata:
+      labels:
+        app: nginx
+    spec:
+      containers:
+      - name: nginx
+        image: nginx:1.25
+        ports:
+        - containerPort: 80
+        envFrom:
+        - configMapRef:
+            name:  app-config
+        - secretRef:
+            name:  app-secret    
+        volumeMounts:
+        - name: nginx-storage
+          mountPath: /usr/share/nginx/html/data
+      volumes:
+      - name: nginx-storage
+        persistentVolumeClaim:
+          claimName: lab-pvc    
